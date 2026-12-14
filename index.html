@@ -2,14 +2,34 @@
 <html lang="tg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Ҷадвали дарсҳои факултети ТРСваҲИ"><title>Ҷадвали дарсҳо</title>
 <style>
 :root{color-scheme:light dark;--bg:#f3f5f1;--ink:#1c2b24;--muted:#506259;--line:#d8e0d9;--card:#fff;--green:#1d6747;--on:#fff;--current:#e8f3ec;font:16px/1.5 system-ui,sans-serif}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink)}main{width:min(100%,36rem);margin:auto;padding:16px;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}button,input,select{font:inherit}button,input,select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:.55rem .7rem}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:2px}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}button.primary{background:var(--green);border-color:var(--green);color:var(--on)}button:disabled{opacity:.52}h1,h2,p{margin:0}h1{font-size:1.65rem;line-height:1.15}.hero{background:var(--green);color:var(--on);border-radius:18px;padding:20px;margin-bottom:14px}.hero-kicker{font-size:.91rem;opacity:.93}.hero h1{margin:.25rem 0}.hero .name{font-weight:700;font-size:clamp(1.18rem,5vw,1.54rem);line-height:1.32;margin:.3rem 0}.hero .room{font-size:clamp(1.6rem,7vw,2.65rem);font-weight:800;letter-spacing:-.045em;line-height:1.12;overflow-wrap:anywhere}.hero .timing{margin:.4rem 0 0}.hero .extra{border-top:1px solid currentColor;margin-top:.7rem;padding-top:.4rem}.slot+.slot{border-top:1px solid currentColor;margin-top:.6rem;padding-top:.55rem}.bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:9px;flex-wrap:wrap}.bar strong{font-size:.93rem}.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}.tabs button{padding-left:.15rem;padding-right:.15rem}.row{display:grid;grid-template-columns:5.4rem minmax(0,1fr) auto;align-items:center;gap:.6rem;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.6rem .68rem;margin-bottom:.45rem}.row.now{background:var(--current);border-color:var(--green)}.row time,.meta,footer{font-size:.9rem;color:var(--muted)}.row time{font-variant-numeric:tabular-nums}.row strong{overflow-wrap:anywhere}.row .au{color:var(--green);font-weight:750;max-width:6rem;overflow-wrap:anywhere}.empty,.notice{background:var(--card);border-radius:10px;padding:.85rem;margin-bottom:.65rem}.notice{background:var(--current)}.panel{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:1rem}.panel label{display:grid;gap:.35rem;margin-bottom:.8rem;font-weight:650}.panel select,.panel .primary,input{width:100%;min-width:0}.panel .actions{display:grid;gap:.5rem}.tools{display:grid;grid-template-columns:1fr auto;gap:.5rem;margin:.65rem 0}.tools summary{cursor:pointer;color:var(--muted)}.tools input{margin-top:.4rem}footer{margin:1rem 0 0}.mobile-title{margin:.65rem 0;font-size:1rem}@media(max-width:370px){.row{grid-template-columns:minmax(0,1fr) auto}.row time{grid-column:1/-1}}@media(prefers-color-scheme:dark){:root{--bg:#121a16;--ink:#edf5ef;--muted:#aebeb4;--line:#31483a;--card:#1a281f;--green:#60d59b;--on:#10251a;--current:#203c2c}}@media print{body{background:white;color:#111}.bar button,.tools,.tabs,.hero{display:none}.row{break-inside:avoid}}
+
+/* Keep the timetable composition close to the reference. Setup is unchanged. */
+:root{--green:#1f6f4a;--on:#fff;--muted:#66756d;--line:#dbe1dc}
+main{max-width:560px}
+#schedule .hero{padding:20px;margin-bottom:14px;border-radius:18px}
+#schedule .hero-kicker{font-size:14px;opacity:.87}
+#schedule .name{font-size:24px;line-height:1.28;margin:4px 0}
+#schedule .room{font-size:clamp(34px,10vw,44px);font-weight:800;letter-spacing:-1px;line-height:1.05}
+#schedule .timing{font-size:15px;line-height:1.45;opacity:.95;margin:6px 0 0}
+.tabs{margin:0 0 10px;gap:6px}
+.tabs button{padding:9px 4px;white-space:nowrap;min-height:42px}
+.row{grid-template-columns:96px minmax(0,1fr) auto;gap:12px;padding:12px 14px;margin-bottom:8px}
+.row strong{font-weight:600}
+.row time,.meta{font-size:14px}
+.row .au{font-weight:700;white-space:nowrap;max-width:none}
+.bar{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.tools{margin-top:8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:380px){.row{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}.row time{grid-column:1/-1}}
+@media(prefers-color-scheme:dark){:root{--green:#4fc58a;--on:#0c1a13;--muted:#a1b0a7;--line:#2a3a31;--card:#1a251f;--current:#203528}}
 </style></head><body><main>
 <section id="setup" hidden><div class="hero"><p class="hero-kicker">ТРСваҲИ · 2026–2027</p><h1>Ҷадвали дарсҳо</h1><p>Курс ва гурӯҳатонро интихоб кунед.</p></div>
 <form class="panel" id="choose"><label>Курс<select id="course"><option value="1">Курси 1</option><option value="2">Курси 2</option><option value="3">Курси 3</option><option value="4">Курси 4</option></select></label><label>Гурӯҳ<select id="group" required></select></label><div class="actions"><button class="primary" id="save" type="submit">Кушодани ҷадвал</button><button id="cancel" type="button" hidden>Бозгашт</button></div></form></section>
 <section id="schedule" hidden><section class="hero" id="hero" aria-live="polite"><p class="hero-kicker" id="status"></p><div id="heroLessons"></div></section>
-<div class="bar"><strong id="chosen"></strong><button id="change" type="button">Иваз кардани гурӯҳ</button></div>
+
 <div class="tabs" id="days" aria-label="Рӯзи ҳафта"></div>
-<h1 class="mobile-title" id="heading"></h1><div id="result"></div>
-<div class="tools"><details><summary>Ҷустуҷӯ</summary><input id="query" type="search" aria-label="Ҷустуҷӯ" placeholder="Фан, омӯзгор ё ҳуҷра"></details><button id="print" type="button">Чоп</button></div>
+<h1 class="mobile-title sr-only" id="heading"></h1><div id="result"></div>
+<div class="bar"><strong id="chosen"></strong><button id="change" type="button">Иваз кардани гурӯҳ</button></div><div class="tools"><details><summary>Ҷустуҷӯ</summary><input id="query" type="search" aria-label="Ҷустуҷӯ" placeholder="Фан, омӯзгор ё ҳуҷра"></details><button id="print" type="button">Чоп</button></div>
 <footer>Нимсолаи якум · 2026–2027 · Вақти Душанбе</footer>
 </section><noscript>Барои дидани ҷадвал JavaScript-ро фаъол кунед.</noscript>
 </main><script>
