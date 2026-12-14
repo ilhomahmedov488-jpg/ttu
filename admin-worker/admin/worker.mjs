@@ -31,17 +31,6 @@ function reply(value,status=200,type='application/json; charset=utf-8',extra={})
  'Referrer-Policy':'same-origin',...extra}});
 }
 const json=(v,status)=>reply(v,status);
-function login(){
- return reply('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Вход в админку</title><main style="max-width:36rem;margin:3rem auto;padding:1rem;font:18px system-ui"><h1>Админка расписания</h1><p>Доступ только для назначенных редакторов.</p><a href="/signin-with-chatgpt?return_to=%2Fadmin" target="_top">Войти через ChatGPT</a></main>',200,'text/html; charset=utf-8');
-}
-async function principal(req,env){
- const id=req.headers.get('oai-authenticated-user-id');
- const email=req.headers.get('oai-authenticated-user-email')?.trim().toLowerCase();
- if(!id||!email)return {role:'anonymous'};
- if(env.SCHEDULE_OWNER_EMAIL?.trim().toLowerCase()===email)return {role:'owner'};
- if(await env.DB.prepare('SELECT 1 FROM schedule_editors WHERE email = ?').bind(email).first())return {role:'editor'};
- return {role:'denied'};
-}
 async function readBody(req,max=700000){
  if(!req.headers.get('content-type')?.match(/^application\/json(?:\s*;|$)/i))throw new Error('Требуется JSON.');
  const reader=req.body?.getReader();if(!reader)throw new Error('Нет данных.');
@@ -74,10 +63,22 @@ export function buildWorker(assets){return {
     }catch{ return reply('window.schedule='+safeJson(assets.seed)+';',200,'text/javascript; charset=utf-8'); }
     return reply('window.schedule='+safeJson(data)+';',200,'text/javascript; charset=utf-8');
    }
+   const loginCsp={'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"};
+   if(m==='GET'&&p==='/admin-login.js')return reply(assets.loginJS,200,'text/javascript; charset=utf-8');
+   if(!env.DB&&(p.startsWith('/api/')||p.startsWith('/admin')))return json({error:'Хранилище расписания не подключено.'},503);
+   if(p.startsWith('/api/session/')){
+    if(m!=='POST'||!sameOrigin(req,url))return json({error:'Откройте админку на этом сайте.'},403);
+    let b;try{b=await readBody(req,5000);}catch{return json({error:'Не удалось прочитать запрос.'},400);}
+    return await replySession(req,env,p.slice('/api/session/'.length),b,(data,status,opts)=>reply(data,status,'application/json; charset=utf-8',opts?.cookie?{'Set-Cookie':opts.cookie}:{}));
+   }
+   if(p==='/admin/owner-setup'&&m==='GET'){
+    if(req.headers.get('oai-authenticated-user-id')&&normalize(req.headers.get('oai-authenticated-user-email'))===ownerEmail(env)&&ownerEmail(env))
+     return reply(assets.ownerHtml,200,'text/html; charset=utf-8',loginCsp);
+    return reply('<!doctype html><meta charset="utf-8"><title>Настройка владельца</title><p><a href="/signin-with-chatgpt?return_to=%2Fadmin%2Fowner-setup" target="_top">Подтвердить владельца один раз</a></p><p><a href="/admin">Обычный вход</a></p>',200,'text/html; charset=utf-8',loginCsp);
+   }
    if(!p.startsWith('/api/admin/')&&p!=='/admin'&&p!=='/admin.js')return json({error:'Страница не найдена.'},404);
-   if(!env.DB)return json({error:'Хранилище расписания не подключено.'},503);
    const {role}=await principal(req,env);
-   if(p==='/admin'&&m==='GET'&&role==='anonymous')return login();
+   if(p==='/admin'&&m==='GET'&&!['owner','editor'].includes(role))return reply(assets.loginHtml,200,'text/html; charset=utf-8',loginCsp);
    if(!['owner','editor'].includes(role))return json({error:role==='anonymous'?'Войдите в аккаунт.':'У этого аккаунта нет доступа к админке.'},role==='anonymous'?401:403);
    if(p==='/admin'&&m==='GET')return reply(assets.adminHtml,200,'text/html; charset=utf-8',{'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});
    if(p==='/admin.js'&&m==='GET')return reply(assets.adminJS,200,'text/javascript; charset=utf-8');
@@ -99,8 +100,17 @@ export function buildWorker(assets){return {
     const email=typeof b?.email==='string'?b.email.trim().toLowerCase():'';
     if(!emailPattern.test(email)||email.length>200||!['add','remove'].includes(b?.action))return json({error:'Проверьте адрес аккаунта и действие.'},400);
     if(b.action==='add')await env.DB.prepare('INSERT OR IGNORE INTO schedule_editors(email) VALUES (?)').bind(email).run();
-    else await env.DB.prepare('DELETE FROM schedule_editors WHERE email=?').bind(email).run();
+    else await env.DB.batch([
+      env.DB.prepare('DELETE FROM schedule_editors WHERE email=?').bind(email),
+      env.DB.prepare('DELETE FROM schedule_login WHERE email=? AND email<>?').bind(email,ownerEmail(env)),
+      env.DB.prepare('DELETE FROM schedule_sessions WHERE email=? AND email<>?').bind(email,ownerEmail(env)),
+    ]);
     return json({ok:true});
+   }
+   if(p==='/api/admin/invite'){
+    if(role!=='owner')return json({error:'Ссылки создаёт только владелец.'},403);
+    const path=await invite(env,normalize(b?.email)||ownerEmail(env));
+    return path?json({path}):json({error:'Сначала добавьте рабочий адрес редактора.'},400);
    }
    if(!['/api/admin/publish','/api/admin/rollback'].includes(p))return json({error:'Операция недоступна.'},404);
    const c=b?.course,v=b?.expected;

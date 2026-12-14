@@ -40,13 +40,27 @@ function showHistory(){
   return li;
  }));
 }
+async function issueInvite(email){
+ const result=await request('invite',email?{email}:{});
+ $('inviteLink').value=new URL(result.path,location.origin).href;
+ $('inviteBox').hidden=false;
+ note('Ссылка действительна сутки. Передайте её только этому человеку.');
+}
+$('copyInvite').onclick=()=>run(async()=>{await navigator.clipboard.writeText($('inviteLink').value);note('Ссылка скопирована.');});
+$('ownerInvite').onclick=()=>run(()=>issueInvite());
+$('signOut').onclick=()=>run(async()=>{
+ const r=await fetch('/api/session/logout',{method:'POST',headers:{'Content-Type':'application/json','X-Schedule-Admin':'1'},body:'{}'});
+ if(!r.ok)throw new Error('Не удалось выйти.');
+ location.replace('/admin');
+});
 async function reload(){
  state=await request('state');$('editors').hidden=state.role!=='owner';showHistory();
  $('editorList').replaceChildren(...(state.editors??[]).map(x=>{
-  const li=node('li',x.email),b=node('button','Убрать');b.className='secondary';b.onclick=()=>run(async()=>{
+  const li=node('li',x.email),b=node('button','Убрать');
+  const inviteButton=node('button','Создать ссылку');inviteButton.className='secondary';inviteButton.onclick=()=>run(()=>issueInvite(x.email));b.className='secondary';b.onclick=()=>run(async()=>{
    if(!window.confirm('Убрать доступ у этого аккаунта?'))return;
    await request('editors',{action:'remove',email:x.email});await reload();note('Доступ убран.');
-  });li.append(b);return li;
+  });li.append(inviteButton,b);return li;
  }));enable();
 }
 course.onchange=()=>{clear();showHistory();note('')};
@@ -74,6 +88,6 @@ pub.onclick=()=>run(async()=>{
  await request('publish',{...pending,confirmRemoval:$('confirm').checked});clear();await reload();note('Расписание опубликовано.');
 });
 $('editorForm').onsubmit=e=>{e.preventDefault();void run(async()=>{
- await request('editors',{action:'add',email:$('email').value});$('email').value='';await reload();note('Доступ выдан.');
+ const email=$('email').value;await request('editors',{action:'add',email});$('email').value='';await reload();await issueInvite(email);
 })};
 void run(async()=>{await reload();note('Выберите курс и файл Excel.')});

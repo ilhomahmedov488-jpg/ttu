@@ -1,0 +1,9 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Вход в админку расписания</title>
+<style>body{margin:0;background:#edf4ef;color:#1c3526;font:17px/1.5 system-ui}main{box-sizing:border-box;width:min(92%,520px);padding:1.5rem;margin:2rem auto;background:#fff;border-radius:14px}h1{line-height:1.15;margin:.2rem 0 1rem}label{display:block;font-weight:650;margin-top:.75rem}input{box-sizing:border-box;width:100%;padding:.6rem;font:inherit;border:1px solid #a4b7ad;border-radius:8px}button{font:inherit;margin-top:1rem;border:0;border-radius:8px;background:#1d6747;color:white;min-height:44px;padding:.5rem .85rem}button:disabled{opacity:.5}a{color:#1d6747}#notice{color:#754600}code{display:block;background:#eef5f0;padding:.6rem;overflow-wrap:anywhere}</style></head><body><main>
+<h1>Вход в админку расписания</h1>
+<p id="notice" role="status"></p>
+<form id="login"><label for="email">Почта</label><input id="email" type="email" autocomplete="username" required maxlength="200"><label for="code">Код доступа</label><input id="code" type="password" autocomplete="current-password" required maxlength="64"><button>Войти</button><p>Нет кода? Попросите владельца сайта отправить ссылку активации.</p></form>
+<section id="activate" hidden><p>Активируйте доступ по приглашению. Ссылка сработает один раз.</p><button id="claim">Активировать</button></section>
+<section id="done" hidden><p><strong>Сохраните этот личный код.</strong> Вместе с почтой он понадобится для следующего входа. Повторно код не показывается.</p><p id="activatedEmail"></p><code id="newCode"></code><button id="copy">Скопировать код</button> <a href="/admin">Открыть админку</a></section>
+<p><a href="/">Расписание для студентов</a></p>
+</main><script src="/admin-login.js"></script></body></html>
