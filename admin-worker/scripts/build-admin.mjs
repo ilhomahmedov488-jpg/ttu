@@ -1,0 +1,13 @@
+import {readFile,writeFile,mkdir,readdir,cp,rm} from 'node:fs/promises';
+const read=path=>readFile(path,'utf8');
+const manifest=JSON.parse(await read('.openai/hosting.json'));
+if(!manifest.project_id||manifest.static||manifest.d1!=='DB')throw Error('Wrong hosting manifest');
+const seed=JSON.parse((await read('web/data.js')).trim().replace(/^window\.schedule=/,'').replace(/;$/,''));
+const ui=await read('admin/xlsx.mjs')+'\n'+await read('admin/interface.mjs');
+const assets={seed,html:await read('web/index.html'),js:await read('web/app.js'),adminHtml:await read('admin/admin.html'),adminJS:ui};
+await rm('dist',{recursive:true,force:true});
+await mkdir('dist/server',{recursive:true});
+await mkdir('dist/.openai',{recursive:true});
+await cp('.openai/hosting.json','dist/.openai/hosting.json');
+await cp('drizzle','dist/drizzle',{recursive:true});
+await writeFile('dist/server/index.js',(await read('admin/worker.mjs'))+'\nexport default buildWorker('+JSON.stringify(assets)+');\n');

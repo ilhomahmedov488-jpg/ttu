@@ -1,0 +1,20 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Админка расписания</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#203429;background:#eef3ef}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}main{max-width:760px;margin:auto;padding:1rem}header,section{margin:0 0 1rem;padding:1.15rem 1.3rem;background:white;border-radius:14px}header{background:#1d6747;color:white}header a{color:white}h1,h2,p{margin:.3rem 0 .7rem}label{display:block;font-weight:650;margin:.45rem 0}input,select,button{font:inherit;min-height:44px;max-width:100%;padding:.46rem .62rem;border-radius:8px;border:1px solid #a5bcac;background:white;color:inherit}button{background:#1d6747;color:white;cursor:pointer}button:disabled{opacity:.55;cursor:default}li{margin:.38rem 0}button.secondary{background:#edf3ed;color:#204d35;margin-left:.4rem}#status{min-height:1.5em;font-weight:600;color:#714300}#preview{background:#f1f7f2;padding:.7rem;border-radius:8px;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse}td,th{padding:.4rem;text-align:left;border-bottom:1px solid #ccd9cf}details{margin:.5rem 0}.sample{overflow-x:auto}small{font-size:.9rem}
+</style></head><body><main>
+<header><h1>Админка расписания</h1><a href="/">Открыть сайт для студентов</a> · <a href="/signout-with-chatgpt?return_to=%2Fadmin" target="_top">Выйти</a></header>
+<section><p id="status" role="status">Загружаю настройки…</p>
+<label for="course">Курс, который нужно заменить</label>
+<select id="course" disabled><option value="1">1-й курс</option><option value="2">2-й курс</option><option value="3">3-й курс</option><option value="4">4-й курс</option></select>
+<label for="excel">Файл Excel по прежнему шаблону</label><input id="excel" type="file" accept=".xlsx" disabled>
+<p><small>Загрузится только первый лист выбранного курса. Занятия КМРО исключаются. Другие курсы не меняются.</small></p>
+<div id="preview" hidden>
+<h2>Предпросмотр</h2><p id="overview"></p><p id="diff"></p>
+<label id="confirmRow" hidden><input id="confirm" type="checkbox"> Убрать из этого курса группы, которых нет в загруженном файле</label>
+<label for="sampleGroup">Проверить занятия группы</label><select id="sampleGroup"></select><div id="sample" class="sample"></div>
+<button id="publish" type="button">Опубликовать выбранный курс</button>
+</div></section>
+<section><h2>История выбранного курса</h2><p><small>Восстановление добавляет новую версию. Остальные курсы не меняются.</small></p><ol id="history"></ol></section>
+<section id="editors" hidden><h2>Кто может обновлять расписание</h2><p>Укажи адрес аккаунта ChatGPT заместителя декана. Письмо не отправляется; ссылку на админку можно передать отдельно.</p>
+<form id="editorForm"><label for="email">Почта аккаунта</label><input type="email" id="email" required maxlength="200"><button type="submit">Дать доступ</button></form><ul id="editorList"></ul></section>
+</main><script type="module" src="/admin.js"></script></body></html>
